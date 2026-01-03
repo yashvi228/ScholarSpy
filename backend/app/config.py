@@ -8,7 +8,7 @@ class Settings(BaseSettings):
     DEBUG: bool = False
     
     # Database
-    ELASTICSEARCH_URL: str = "http://localhost:9200"
+    ELASTICSEARCH_URL: str = "http://localhost:9201"  # Changed to 9201 to match docker-compose
     ELASTICSEARCH_INDEX: str = "scholarships"
     
     # Security

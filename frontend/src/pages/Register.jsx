@@ -27,13 +27,23 @@ const Register = () => {
     setError('');
     setLoading(true);
 
-    const result = await register(formData);
-    setLoading(false);
+    try {
+      const result = await register(formData);
+      setLoading(false);
 
-    if (result.success) {
-      navigate('/dashboard');
-    } else {
-      setError(result.error || 'Registration failed');
+      if (result.success) {
+        navigate('/dashboard');
+      } else {
+        // Show the actual error message
+        const errorMsg = result.error || 'Registration failed';
+        setError(errorMsg);
+        console.error('Registration failed:', result);
+      }
+    } catch (err) {
+      setLoading(false);
+      const errorMsg = err.message || 'Network error. Please make sure the backend server is running at http://localhost:8000';
+      setError(errorMsg);
+      console.error('Registration error:', err);
     }
   };
 

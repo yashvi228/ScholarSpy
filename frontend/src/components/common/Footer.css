@@ -20,7 +20,7 @@
 
 .footer-section h3 {
   margin-bottom: 1rem;
-  color: #667eea;
+  color: #22c55e;
 }
 
 .footer-section h4 {
@@ -44,7 +44,7 @@
 }
 
 .footer-section a:hover {
-  color: #667eea;
+  color: #22c55e;
 }
 
 .footer-bottom {
@@ -52,5 +52,33 @@
   padding-top: 1rem;
   text-align: center;
   color: #a0aec0;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .footer {
+    padding: 2rem 0 1rem;
+  }
+  
+  .footer-container {
+    padding: 0 1.5rem;
+  }
+  
+  .footer-content {
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .footer-content {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+  
+  .footer-section h3,
+  .footer-section h4 {
+    font-size: 1rem;
+  }
 }
 

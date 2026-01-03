@@ -1,7 +1,7 @@
 .dashboard-container {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 2rem;
+  padding: 2rem 1rem;
 }
 
 .dashboard-header {
@@ -12,6 +12,7 @@
 .dashboard-header h1 {
   color: #2d3748;
   margin-bottom: 0.5rem;
+  font-size: 2rem;
 }
 
 .dashboard-header p {
@@ -21,7 +22,7 @@
 
 .dashboard-message {
   text-align: center;
-  padding: 3rem;
+  padding: 3rem 2rem;
   background: white;
   border-radius: 10px;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
@@ -38,7 +39,7 @@
 
 .no-results {
   text-align: center;
-  padding: 3rem;
+  padding: 3rem 2rem;
   background: white;
   border-radius: 10px;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
@@ -53,5 +54,41 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
   gap: 2rem;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .dashboard-container {
+    padding: 1.5rem 1rem;
+  }
+  
+  .dashboard-header h1 {
+    font-size: 1.75rem;
+  }
+  
+  .scholarships-grid {
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.5rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .dashboard-header h1 {
+    font-size: 1.5rem;
+  }
+  
+  .dashboard-header p {
+    font-size: 1rem;
+  }
+  
+  .scholarships-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  
+  .dashboard-message,
+  .no-results {
+    padding: 2rem 1rem;
+  }
 }
 

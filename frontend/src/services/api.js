@@ -27,10 +27,21 @@ api.interceptors.request.use(
 api.interceptors.response.use(
   (response) => response,
   (error) => {
+    // Log error for debugging
+    if (error.code === 'ERR_NETWORK' || error.message === 'Network Error') {
+      console.error('Network error - Is the backend running at', API_BASE_URL, '?');
+    } else {
+      console.error('API Error:', error.response?.status, error.response?.data || error.message);
+    }
+    
     if (error.response?.status === 401) {
       // Clear token and redirect to login
       localStorage.removeItem('token');
-      window.location.href = '/login';
+      // Don't redirect on login/register pages
+      if (!window.location.pathname.includes('/login') && 
+          !window.location.pathname.includes('/register')) {
+        window.location.href = '/login';
+      }
     }
     return Promise.reject(error);
   }

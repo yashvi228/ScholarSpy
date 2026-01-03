@@ -10,7 +10,7 @@ body {
     sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background: #f7fafc;
+  background: #f0f9f4;
   color: #2d3748;
   line-height: 1.6;
 }
@@ -27,7 +27,7 @@ code {
 }
 
 a {
-  color: #667eea;
+  color: #22c55e;
   text-decoration: none;
 }
 
@@ -43,5 +43,18 @@ input,
 select,
 textarea {
   font-family: inherit;
+}
+
+/* Responsive breakpoints */
+@media (max-width: 768px) {
+  body {
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 480px) {
+  body {
+    font-size: 13px;
+  }
 }
 
