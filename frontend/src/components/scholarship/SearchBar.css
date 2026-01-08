@@ -1,8 +1,9 @@
 .search-bar {
   display: flex;
   gap: 1rem;
-  margin-bottom: 2rem;
+  margin: 0 auto 2rem auto;
   max-width: 800px;
+  justify-content: center;
 }
 
 .search-input {

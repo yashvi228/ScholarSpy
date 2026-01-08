@@ -85,12 +85,18 @@ class ElasticClient:
         if not self.client:
             await self.connect()
         
-        return await self.client.search(
+        response = await self.client.search(
             index=settings.ELASTICSEARCH_INDEX,
-            body={"query": query},
+            query=query,
             from_=from_,
             size=size
         )
+        # ElasticSearch 8.x returns ObjectApiResponse which is dict-like
+        # Access body property if it exists, otherwise use response directly
+        if hasattr(response, 'body'):
+            return response.body
+        # If it's already a dict-like object, return as-is
+        return response
     
     async def get(self, doc_id: str) -> Optional[Dict]:
         """Get a document by ID"""

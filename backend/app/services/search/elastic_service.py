@@ -11,7 +11,7 @@ class ElasticService:
     """Service for ElasticSearch operations"""
     
     def __init__(self):
-        self.client = ElasticClient()
+        self.elastic_client = ElasticClient()
     
     async def search(self, search_params: ScholarshipSearch) -> List[ScholarshipResponse]:
         """Search scholarships with filters"""
@@ -41,7 +41,7 @@ class ElasticService:
         # State filter
         if search_params.state:
             query["bool"]["filter"].append({
-                "term": {"state": search_params.state.lower()}
+                "term": {"state": search_params.state}
             })
         
         # Amount range filter
@@ -61,25 +61,36 @@ class ElasticService:
             query["bool"]["must"].append({"match_all": {}})
         
         try:
-            results = await self.client.search(
+            # Ensure client is connected
+            if not self.elastic_client.client:
+                await self.elastic_client.connect()
+            
+            results = await self.elastic_client.search(
                 query=query,
                 from_=(search_params.page - 1) * search_params.page_size,
                 size=search_params.page_size
             )
             
+            # ElasticSearch 8.x returns dict from elastic_client.search
+            hits = results.get("hits", {}).get("hits", [])
+            
             return [
-                self._to_response(hit["_source"]) for hit in results.get("hits", {}).get("hits", [])
+                self._to_response(hit["_source"], hit.get("_id")) for hit in hits
             ]
         except Exception as e:
-            logger.error(f"Error searching scholarships: {str(e)}")
+            logger.error(f"Error searching scholarships: {str(e)}", exc_info=True)
             return []
     
     async def get_by_id(self, scholarship_id: str) -> Optional[ScholarshipResponse]:
         """Get scholarship by ID"""
         try:
-            result = await self.client.get(scholarship_id)
+            # Ensure client is connected
+            if not self.elastic_client.client:
+                await self.elastic_client.connect()
+            
+            result = await self.elastic_client.get(scholarship_id)
             if result and result.get("found"):
-                return self._to_response(result["_source"])
+                return self._to_response(result["_source"], scholarship_id)
             return None
         except Exception as e:
             logger.error(f"Error getting scholarship {scholarship_id}: {str(e)}")
@@ -88,20 +99,30 @@ class ElasticService:
     async def get_all(self) -> List[ScholarshipResponse]:
         """Get all scholarships (for recommendations)"""
         try:
-            results = await self.client.search(
+            # Ensure client is connected
+            if not self.elastic_client.client:
+                await self.elastic_client.connect()
+            
+            results = await self.elastic_client.search(
                 query={"match_all": {}},
                 size=1000  # Adjust as needed
             )
             
+            # ElasticSearch 8.x returns dict from elastic_client.search
+            hits = results.get("hits", {}).get("hits", [])
+            
             return [
-                self._to_response(hit["_source"])
-                for hit in results.get("hits", {}).get("hits", [])
+                self._to_response(hit["_source"], hit.get("_id"))
+                for hit in hits
             ]
         except Exception as e:
-            logger.error(f"Error getting all scholarships: {str(e)}")
+            logger.error(f"Error getting all scholarships: {str(e)}", exc_info=True)
             return []
     
-    def _to_response(self, source: dict) -> ScholarshipResponse:
+    def _to_response(self, source: dict, doc_id: str = None) -> ScholarshipResponse:
         """Convert ElasticSearch document to ScholarshipResponse"""
+        # Add id from ElasticSearch _id if not present in source
+        if doc_id and "id" not in source:
+            source["id"] = doc_id
         return ScholarshipResponse(**source)
 

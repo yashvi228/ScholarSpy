@@ -22,9 +22,20 @@ const Dashboard = () => {
     try {
       setLoading(true);
       const data = await scholarshipService.getRecommended(20);
-      setScholarships(data);
+      // Ensure data is an array
+      if (Array.isArray(data)) {
+        setScholarships(data);
+      } else if (data && Array.isArray(data.results)) {
+        setScholarships(data.results);
+      } else if (data && Array.isArray(data.scholarships)) {
+        setScholarships(data.scholarships);
+      } else {
+        setScholarships([]);
+      }
     } catch (error) {
       console.error('Error loading recommendations:', error);
+      // Set empty array on error instead of leaving it undefined
+      setScholarships([]);
     } finally {
       setLoading(false);
     }
@@ -48,7 +59,7 @@ const Dashboard = () => {
   return (
     <div className="dashboard-container">
       <div className="dashboard-header">
-        <h1>Welcome back, {user?.full_name || user?.email}!</h1>
+        <h1>Welcome back, {user?.full_name || user?.email || 'User'}!</h1>
         <p>Here are your personalized scholarship recommendations</p>
       </div>
 
@@ -56,11 +67,17 @@ const Dashboard = () => {
         <div className="no-results">
           <p>No recommendations available at the moment.</p>
           <p>Complete your profile to get better recommendations!</p>
+          <p style={{ marginTop: '1rem', fontSize: '0.9rem', color: '#666' }}>
+            You can also <a href="/" style={{ color: '#007bff' }}>search for scholarships</a> manually.
+          </p>
         </div>
       ) : (
         <div className="scholarships-grid">
-          {scholarships.map((scholarship) => (
-            <ScholarshipCard key={scholarship.id} scholarship={scholarship} />
+          {scholarships.map((scholarship, index) => (
+            <ScholarshipCard 
+              key={scholarship.id || scholarship._id || `scholarship-${index}`} 
+              scholarship={scholarship} 
+            />
           ))}
         </div>
       )}

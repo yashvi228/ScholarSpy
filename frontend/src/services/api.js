@@ -31,7 +31,24 @@ api.interceptors.response.use(
     if (error.code === 'ERR_NETWORK' || error.message === 'Network Error') {
       console.error('Network error - Is the backend running at', API_BASE_URL, '?');
     } else {
-      console.error('API Error:', error.response?.status, error.response?.data || error.message);
+      // Safely log error without trying to render objects
+      const errorData = error.response?.data;
+      const status = error.response?.status;
+      
+      if (errorData && typeof errorData === 'object') {
+        try {
+          console.error('API Error:', status, JSON.stringify(errorData, null, 2));
+        } catch (e) {
+          console.error('API Error:', status, 'Unable to stringify error data');
+        }
+      } else {
+        console.error('API Error:', status, errorData || error.message);
+      }
+      
+      // Special handling for 422 validation errors
+      if (status === 422 && errorData?.detail) {
+        console.error('Validation error details:', errorData.detail);
+      }
     }
     
     if (error.response?.status === 401) {

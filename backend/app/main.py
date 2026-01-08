@@ -1,5 +1,7 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Request, status
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from app.config import settings
 from app.core.logging import setup_logging
 from api.v1.router import api_router
@@ -35,6 +37,33 @@ except Exception as e:
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
+    )
+
+# Custom exception handler for validation errors
+@app.exception_handler(RequestValidationError)
+async def validation_exception_handler(request: Request, exc: RequestValidationError):
+    """Custom handler for validation errors to provide clearer error messages"""
+    errors = []
+    for error_item in exc.errors():
+        # Extract field name, skipping 'body' which is the request body wrapper
+        loc_list = [str(loc) for loc in error_item.get("loc", []) if loc != "body"]
+        field = ".".join(loc_list) if loc_list else "request"
+        
+        # Get error message
+        msg = error_item.get("msg", "Invalid input")
+        
+        errors.append({
+            "field": field,
+            "message": str(msg),  # Ensure message is always a string
+            "type": error_item.get("type", "validation_error")
+        })
+    
+    return JSONResponse(
+        status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+        content={
+            "detail": errors,
+            "message": "Validation error. Please check your input."
+        }
     )
 
 # Include API router

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { safeErrorToString } from '../utils/errorHandler';
 import './Register.css';
 
 const Register = () => {
@@ -34,16 +35,12 @@ const Register = () => {
       if (result.success) {
         navigate('/dashboard');
       } else {
-        // Show the actual error message
-        const errorMsg = result.error || 'Registration failed';
-        setError(errorMsg);
-        console.error('Registration failed:', result);
+        // Use safe error handler to ensure error is always a string
+        setError(safeErrorToString(result.error) || 'Registration failed');
       }
     } catch (err) {
       setLoading(false);
-      const errorMsg = err.message || 'Network error. Please make sure the backend server is running at http://localhost:8000';
-      setError(errorMsg);
-      console.error('Registration error:', err);
+      setError(safeErrorToString(err) || 'Network error. Please make sure the backend server is running at http://localhost:8000');
     }
   };
 
@@ -53,7 +50,11 @@ const Register = () => {
         <h1>Create Account</h1>
         <p className="subtitle">Join ScholarLens and find your perfect scholarship</p>
 
-        {error && <div className="error-message">{error}</div>}
+        {error && (
+          <div className="error-message">
+            {typeof error === 'string' ? error : 'An error occurred. Please try again.'}
+          </div>
+        )}
 
         <form onSubmit={handleSubmit} className="register-form">
           <div className="form-group">
